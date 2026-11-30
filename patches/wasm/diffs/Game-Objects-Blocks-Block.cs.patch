@@ -1,0 +1,14 @@
+diff --git a/Game/Objects/Blocks/Block.cs b/Game/Objects/Blocks/Block.cs
+index 3b46af38e7e14b779efd495c955fdb05cb911e00..0401dfbfded293daad863c669a842a406956ceb0 100644
+--- a/Game/Objects/Blocks/Block.cs
++++ b/Game/Objects/Blocks/Block.cs
+@@ -225,7 +225,8 @@ namespace CloudberryKingdom.Blocks
+         public AABox Box { get { return MyBox; } }
+ 
+         public bool Active;
+-        public bool IsActive { get { return Active; } set { Active = value; } }
++        /// <summary>Read only by the bob's block interactions: an unheld platform item (PlatformSuppression) is never landed on.</summary>
++        public bool IsActive { get { return Active && !PlatformSuppression.IsSuppressed(Core); } set { Active = value; } }
+ 
+         protected BlockData BlockCoreData;
+         public BlockData BlockCore { get { return BlockCoreData; } }

@@ -1,0 +1,64 @@
+diff --git a/Game/Level/Level.cs b/Game/Level/Level.cs
+index 76f4691fe8d082b30fc790721d3602549773980c..a53dfc546bf5a73a8f433cf108ad6fc69939635a 100644
+--- a/Game/Level/Level.cs
++++ b/Game/Level/Level.cs
+@@ -1129,7 +1129,20 @@ namespace CloudberryKingdom.Levels
+ 
+             foreach (ObjectBase obj in DrawLayer[i])
+                 if (obj.Core.Show)
+-                    obj.Draw();
++                {
++                    // An unheld platform item is drawn as "not there yet" (PlatformSuppression): dashed outlines over a
++                    // faint fill, anything else faint.
++                    if (PlatformSuppression.IsSuppressed(obj.Core))
++                    {
++                        Tools.QDrawer.FadeScale = PlatformSuppression.DrawAlpha;
++                        Tools.QDrawer.Unheld = true;
++                        obj.Draw();
++                        Tools.QDrawer.Unheld = false;
++                        Tools.QDrawer.FadeScale = 1;
++                    }
++                    else
++                        obj.Draw();
++                }
+ 
+             Tools.QDrawer.Flush();
+ 
+@@ -1685,7 +1698,12 @@ namespace CloudberryKingdom.Levels
+                                 {
+                                     CreationError = true;
+                                 }
+-                                if (a != Vector2.Zero)
++                                if (ReplayProbe && a != Vector2.Zero && index < bob.MyPiece.PieceLength)
++                                {
++                                    ReplaySnaps++;
++                                    ReplayMaxDrift = Math.Max(ReplayMaxDrift, dif.Length());
++                                }
++                                if (a != Vector2.Zero && !ReplaySnapDisabled)
+                                 {
+                                     //bob.Core.Data.Position = a;
+                                     bob.Move(a - bob.Core.Data.Position);
+@@ -1698,6 +1716,14 @@ namespace CloudberryKingdom.Levels
+             }
+         }
+ 
++        /// <summary>Generator API replay check: count snaps and would-be deaths instead of acting on deaths; optionally skip the snap.</summary>
++        public static bool ReplayProbe, ReplaySnapDisabled, ReplayRunPastEnd;
++        /// <summary>P7c (the embed's ladder walk): with ReplayProbe, a code-controlled bob's death is counted, not acted on.</summary>
++        public static bool ReplayCodeProbe;
++        public static int ReplaySnaps, ReplayDeaths, ReplayFirstDeathTick;
++        public static float ReplayMaxDrift;
++        public static string ReplayFirstDeathKind;
++
+         void CalcObstaclsSeen()
+         {
+             if (!CloudberryKingdomGame.PastPressStart)
+@@ -1737,7 +1763,7 @@ namespace CloudberryKingdom.Levels
+                 else
+                     SetToReset = true;
+             }
+-            if (!SetToReset && Watching && !Replay && EndOfReplay())
++            if (!SetToReset && Watching && !Replay && EndOfReplay() && !ReplayRunPastEnd)
+             {
+                 ReplayPaused = true;
+             }

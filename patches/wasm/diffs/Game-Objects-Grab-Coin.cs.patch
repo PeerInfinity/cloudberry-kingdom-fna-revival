@@ -1,0 +1,22 @@
+diff --git a/Game/Objects/Grab/Coin.cs b/Game/Objects/Grab/Coin.cs
+index 10bc65219e805d6a0151064458d99c4181d9d580..904786202b215c3d839bdcbbdfabf1bf3a1fd4a3 100644
+--- a/Game/Objects/Grab/Coin.cs
++++ b/Game/Objects/Grab/Coin.cs
+@@ -219,6 +219,8 @@ namespace CloudberryKingdom.InGameObjects
+ 
+             if (Col)
+             {
++                if (CloudberryKingdom.Levels.Level.ReplayProbe) GeneratorApi.OnCoin(this, bob);
++                if (EmbedMode.Active) EmbedMode.OnCoin(this, bob);
+                 Die();
+ 
+                 if (Core.MyLevel.PlayMode == 0 && !Core.MyLevel.Watching)
+@@ -269,6 +271,8 @@ namespace CloudberryKingdom.InGameObjects
+ 
+ 			if (Tools.DrawBoxes)
+ 			{
++				// An AP check coin of the embedded page's level has its own look (EmbedMode.DrawCheckCoin).
++				if (EmbedMode.Active && EmbedMode.DrawCheckCoin(this)) return;
+ 				Tools.QDrawer.DrawCircle(Pos, 38, new Color(255, 134, 26, 235));
+ 
+ 				//Box.DrawFilled(Tools.QDrawer, new Color(255, 134, 26, 220));

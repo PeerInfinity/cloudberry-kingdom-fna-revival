@@ -1,0 +1,14 @@
+diff --git a/Game/Games/GameType.cs b/Game/Games/GameType.cs
+index a2837bd2db962bb1041b75cc6e30ae3a82163a9a..aa0325e52e4173f9473daed12ca989ea24768cb0 100644
+--- a/Game/Games/GameType.cs
++++ b/Game/Games/GameType.cs
+@@ -85,6 +85,9 @@ namespace CloudberryKingdom
+ 
+         protected void KillThread(object sender, System.EventArgs e)
+         {
++#if BROWSER
++            return;
++#endif
+             Thread MakeThread = Thread.CurrentThread;
+             if (MakeThread != null)
+             {

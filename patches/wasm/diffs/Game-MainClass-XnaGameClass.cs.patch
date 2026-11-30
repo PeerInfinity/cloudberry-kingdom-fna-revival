@@ -1,0 +1,38 @@
+diff --git a/Game/MainClass/XnaGameClass.cs b/Game/MainClass/XnaGameClass.cs
+index f5c1bc521e537d8acd6dc18211f9643ae2e73e43..6cf13ce3120b9bab30b9c3aa99936400ffb00fb0 100644
+--- a/Game/MainClass/XnaGameClass.cs
++++ b/Game/MainClass/XnaGameClass.cs
+@@ -26,18 +26,19 @@ namespace CloudberryKingdom
+             Tools.SoundVolume.MinVal = 0;
+             Tools.SoundVolume.MaxVal = 1;
+             Tools.SoundVolume.Val = .7f;
++            Tools.SoundVolume.DefaultValue = .7f;
+ 
+             Tools.MusicVolume = new WrappedFloat();
+             Tools.MusicVolume.MinVal = 0;
+             Tools.MusicVolume.MaxVal = 1;
+             Tools.MusicVolume.Val = 1;
++            Tools.MusicVolume.DefaultValue = 1;
+             Tools.MusicVolume.SetCallback = () => Tools.UpdateVolume();
+             Tools.Write("Volume created");
+ 
+-#if DEBUG || INCLUDE_EDITOR
+-            Tools.SoundVolume.Val = 0;
+-            Tools.MusicVolume.Val = 0;
+-#endif
++            // NOTE: the original code muted volume here under "#if DEBUG || INCLUDE_EDITOR".
++            // That zero got persisted into the shared Options/save file and then bled into
++            // Release runs (volume stuck at minimum). Removed so debug builds no longer poison saves.
+ 
+             MyGame = new CloudberryKingdomGame();
+             Tools.Write("MyGame created");
+@@ -77,6 +78,9 @@ namespace CloudberryKingdom
+         {
+ 			try
+ 			{
++#if BROWSER
++				Tools.RunBrowserBackgroundQueue();
++#endif
+ 				this.IsFixedTimeStep = Tools.FixedTimeStep;
+ 
+ 				MyGame.RunningSlowly = gameTime.IsRunningSlowly;

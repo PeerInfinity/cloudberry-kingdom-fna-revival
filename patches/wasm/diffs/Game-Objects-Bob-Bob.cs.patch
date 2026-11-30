@@ -1,0 +1,86 @@
+diff --git a/Game/Objects/Bob/Bob.cs b/Game/Objects/Bob/Bob.cs
+index 96cd41f6a0fb0aa1bc7f6a70817eaa32c767a03e..dd6499b9936029c181c4370e835aaef77ee3d019 100644
+--- a/Game/Objects/Bob/Bob.cs
++++ b/Game/Objects/Bob/Bob.cs
+@@ -673,6 +673,7 @@ namespace CloudberryKingdom.Bobs
+             MyCapeType = Cape.CapeType.Normal;
+ 
+             MyPhsx = type.Clone();
++            if (EmbedMode.Active) EmbedMode.ApplyAbilities(MyPhsx);
+ 
+             MyPhsx.Init(this);
+             MakeCape(MyCapeType);
+@@ -857,6 +858,16 @@ namespace CloudberryKingdom.Bobs
+         {
+             if (Dying) return;
+ 
++            if ((CompControl || (CodeControl && Level.ReplayCodeProbe)) && Level.ReplayProbe)
++            {
++                if (Level.ReplayDeaths++ == 0)
++                {
++                    Level.ReplayFirstDeathTick = Core.MyLevel.CurPhsxStep;
++                    Level.ReplayFirstDeathKind = DeathType.ToString() + (KillingObject == null ? "" : ":" + KillingObject.GetType().Name);
++                }
++                return;
++            }
++
+             if (!ForceDeath)
+             {
+                 if (Immortal ||
+@@ -1130,7 +1141,10 @@ namespace CloudberryKingdom.Bobs
+             if (Core.MyLevel.Replay)
+             {
+                 if (Step < MyRecord.Input.Length)
++                {
+                     CurInput = MyRecord.Input[Step];
++                    RestoreRecordedPhsxState(Step);
++                }
+                 
+                 return;
+             }
+@@ -1138,6 +1152,7 @@ namespace CloudberryKingdom.Bobs
+             if (MyPiece != null && Step < MyPiece.PieceLength)
+             {
+                 CurInput = MyRecord.Input[Step];
++                RestoreRecordedPhsxState(Step);
+             }
+             else
+             {
+@@ -1150,6 +1165,20 @@ namespace CloudberryKingdom.Bobs
+         void RecordInput(int Step)
+         {
+             MyRecord.Input[Step] = CurInput;
++            BobPhsxNormal normal = MyPhsx as BobPhsxNormal;
++            if (normal != null && MyRecord.JumpOnLandBlocked != null && Step < MyRecord.JumpOnLandBlocked.Length)
++                MyRecord.JumpOnLandBlocked[Step] = normal.JumpOnLandBlocked;
++        }
++
++        /// <summary>
++        /// Generator state that is not input but changes how the input acts (P5a: the double-jump generator's
++        /// AutoAllowComputerToJumpOnLand). Recorded by RecordInput, restored with the input it went with.
++        /// </summary>
++        void RestoreRecordedPhsxState(int Step)
++        {
++            BobPhsxNormal normal = MyPhsx as BobPhsxNormal;
++            if (normal != null && MyRecord.JumpOnLandBlocked != null && Step < MyRecord.JumpOnLandBlocked.Length)
++                normal.JumpOnLandBlocked = MyRecord.JumpOnLandBlocked[Step];
+         }
+ 
+         public void AnimStep()
+@@ -1474,6 +1503,7 @@ namespace CloudberryKingdom.Bobs
+                     {
+                         block.BlockCore.StoodOn = true;
+                         block.LandedOn(this);
++                        if (Level.ReplayProbe) GeneratorApi.OnStood(this, block);
+                     }
+ 
+                     if (!TopCol)
+@@ -2039,7 +2069,7 @@ namespace CloudberryKingdom.Bobs
+ 
+             foreach (ObjectBase obj in Core.MyLevel.ActiveObjectList)
+             {
+-                if (!obj.Core.MarkedForDeletion && obj.Core.Real && obj.Core.Active && obj.Core.Show)
++                if (!obj.Core.MarkedForDeletion && obj.Core.Real && obj.Core.Active && obj.Core.Show && !PlatformSuppression.IsSuppressed(obj.Core))
+                     obj.Interact(this);
+             }
+         }

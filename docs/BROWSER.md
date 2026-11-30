@@ -1,8 +1,13 @@
 # Cloudberry Kingdom in a browser tab — engine-only, FNA + .NET 9 browser-wasm
 
+> **Historical.** This records the first version of the browser target (September 2026), when its patches lived in
+> `patches/browser/` and its build in `build/browser/`. Both have since been replaced by [`../patches/wasm/`](../patches/wasm/),
+> generated from [PeerInfinity/cloudberry-kingdom-wasm](https://github.com/PeerInfinity/cloudberry-kingdom-wasm) by
+> [`../scripts/wasm_patches.py`](../scripts/wasm_patches.py) (see the README). The walls and shims below still hold; paths
+> and file names may not.
+
 This is the engineering record for this fork's browser target: what it is, the walls met on the way, the cause of each,
-and why each fix has the shape it has. It also specifies the generator API. The build steps are in
-[`../build/browser/README.md`](../build/browser/README.md); the patches are in [`../patches/browser/`](../patches/browser/).
+and why each fix has the shape it has. It also specifies the generator API.
 
 - [1. What runs](#1-what-runs)
 - [2. Engine-only mode](#2-engine-only-mode)

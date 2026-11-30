@@ -1,0 +1,15 @@
+diff --git a/Game/Engine/ParticleEffects/ParticleEmitter.cs b/Game/Engine/ParticleEffects/ParticleEmitter.cs
+index 2749e24819c7b30cd8040d7e57a7904d4de28d8b..0202d281c7da5a9460a503eb5aa6a3162a01b744 100644
+--- a/Game/Engine/ParticleEffects/ParticleEmitter.cs
++++ b/Game/Engine/ParticleEffects/ParticleEmitter.cs
+@@ -59,6 +59,10 @@ namespace CloudberryKingdom.Particles
+ 
+         void Init(int capacity)
+         {
++#if HANDHELD
++            // Fewer live particles on weak handhelds -> less per-frame update/draw.
++            capacity = (int)(capacity * 0.5f);
++#endif
+             TotalCapacity = capacity;
+ 
+             Count = Index = 0;

@@ -1,0 +1,42 @@
+diff --git a/Game/Engine/Song/EzSong.cs b/Game/Engine/Song/EzSong.cs
+index b5d9751a131747e6f2f3a5e6de6e5f21a22c6526..8ea61fbd27b4ff800063094020ce1e8f95ad42ca 100644
+--- a/Game/Engine/Song/EzSong.cs
++++ b/Game/Engine/Song/EzSong.cs
+@@ -8,10 +8,18 @@ namespace CoreEngine
+ 	{
+ 		public XnaMedia.Song song;
+ 
++        /// <summary>
++        /// Duration reported by a silent (engine-only mode) song, in seconds.
++        /// </summary>
++        public const double SilentSongSeconds = 1000000;
++
+         public override double Play(bool DisplayInfo)
+         {
+             base.Play(DisplayInfo);
+ 
++            if (song == null)
++                return SilentSongSeconds;
++
+             try
+             {
+ 				MediaPlayer.Instance.Stop();
+@@ -28,8 +36,17 @@ namespace CoreEngine
+ 
+         protected override void LoadSong(string name)
+         {
++            if (!CloudberryKingdomGame.LoadResources)
++                return;
++
++#if SDL2
++            // FNA plays Ogg Vorbis directly; load the .ogg from Content/Music instead of an XNB.
++            string full = System.IO.Path.GetFullPath(
++                System.IO.Path.Combine(Tools.GameClass.Content.RootDirectory, "Music", name + ".ogg"));
++            song = XnaMedia.Song.FromUri(name, new Uri(full));
++#else
+ 			song = Tools.GameClass.Content.LoadTillSuccess<XnaMedia.Song>("Music\\" + name);
+-			//song = Tools.GameClass.Content.LoadTillSuccess<XnaMedia.Song>("Music\\" + "Blue_Chair^Blind_Digital.ogg");
++#endif
+         }
+ 	}
+ 

@@ -1,0 +1,14 @@
+diff --git a/Game/Objects/Obstacles/BlockEmitter.cs b/Game/Objects/Obstacles/BlockEmitter.cs
+index ffe1591b4a687247e5e7424d0e9b4494e71851a5..e20e089e0657f4447a1f0a4415e4eba1b96b03f7 100644
+--- a/Game/Objects/Obstacles/BlockEmitter.cs
++++ b/Game/Objects/Obstacles/BlockEmitter.cs
+@@ -113,6 +113,9 @@ namespace CloudberryKingdom
+             if (GiveLayer) block.Core.DrawLayer = Core.DrawLayer;
+ 
+             block.Core.Tag = Core.Tag;
++            block.Core.GenSeedPiece = Core.GenSeedPiece;
++            block.Core.GateItem = Core.GateItem;
++            block.Core.GenTagEpoch = Core.GenTagEpoch;
+ 
+             block.Core.Active = true;
+             block.Range = Range;

@@ -1,0 +1,21 @@
+diff --git a/Game/Level/Make/Parameters/StyleData/StyleData.cs b/Game/Level/Make/Parameters/StyleData/StyleData.cs
+index 35cd9b896d233da715054cc117b28f00d9f20d70..2717b4e349f00bc5570cc15ffc32596e2fd2c6f7 100644
+--- a/Game/Level/Make/Parameters/StyleData/StyleData.cs
++++ b/Game/Level/Make/Parameters/StyleData/StyleData.cs
+@@ -209,8 +209,16 @@ namespace CloudberryKingdom.Levels
+             ReverseType = (_ReverseType)Rnd.Rnd.Next(0, Tools.Length<_ReverseType>());
+ 
+             CalculateKeepUnused(JumpLevel);
++
++            if (OnCalculated != null) OnCalculated(this);
+         }
+ 
++        /// <summary>
++        /// Generator API: runs at the end of Calculate (inside Upgrades.CalcGenData, before the level-gen data is derived
++        /// from this style), so explicit style settings win over the draw without changing the random stream.
++        /// </summary>
++        public System.Action<StyleData> OnCalculated;
++
+         protected virtual void CalculateKeepUnused(float JumpLevel)
+         {
+             // Extra fill: keep unused

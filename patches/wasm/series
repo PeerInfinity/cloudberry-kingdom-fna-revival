@@ -1,0 +1,78 @@
+# Written by scripts/wasm_patches.py export: do not edit by hand.
+# source	https://github.com/PeerInfinity/cloudberry-kingdom-wasm	1cd30b1442463b4c21e805324ef1232e7d84bba1
+# base	d4c714a0ce1bb9c3408b980e405f732142695268	PwneeStudios/Cloudberry-Kingdom	2223d1ce996567c2efbd2a35b400287e25f2e215
+patch	Game/Config/Localization.cs	diffs/Game-Config-Localization.cs.patch
+derived	Game/ContentPC/Shaders/BasicEffect.fxb	50da0108ef4c17e62106d9a7360d79682e69edf172f26cbc094c2d6e07030519	fxc /T fx_2_0 BasicEffect.fx (the build: build/build.sh --fxc <fxc.exe>, or --shaders <dir>)
+derived	Game/ContentPC/Shaders/BwEffect.fxb	29491436b9b5afdfeafcb262f73287a6c80b5fbe237573f03eb57978f474ba40	fxc /T fx_2_0 BwEffect.fx (the build: build/build.sh --fxc <fxc.exe>, or --shaders <dir>)
+derived	Game/ContentPC/Shaders/Circle.fxb	e73396ef06ebe96e23579db922e6dfb5656c5a388aeb29019fe0d04118d05a44	fxc /T fx_2_0 Circle.fx (the build: build/build.sh --fxc <fxc.exe>, or --shaders <dir>)
+derived	Game/ContentPC/Shaders/FireballEffect.fxb	f9c15f2359cd84aaa44a760b31cfe4adf119900ebb16720f2328dda0a9b6172a	fxc /T fx_2_0 FireballEffect.fx (the build: build/build.sh --fxc <fxc.exe>, or --shaders <dir>)
+derived	Game/ContentPC/Shaders/Hsl.fxb	57b78aa90d5a987cc93e76ff4431b8f615783ff20ee155e6288f55ee4074491e	fxc /T fx_2_0 Hsl.fx (the build: build/build.sh --fxc <fxc.exe>, or --shaders <dir>)
+derived	Game/ContentPC/Shaders/Hsl_Green.fxb	3209923ccd88fc1338feb21b67580aea837fca70ffae519a3af3616344de23fe	fxc /T fx_2_0 Hsl_Green.fx (the build: build/build.sh --fxc <fxc.exe>, or --shaders <dir>)
+derived	Game/ContentPC/Shaders/Lava.fxb	d68f39cc9c78677e0ed7ada0481a61f16f2aff6ba136ca04dbe2c2432c78e15f	fxc /T fx_2_0 Lava.fx (the build: build/build.sh --fxc <fxc.exe>, or --shaders <dir>)
+derived	Game/ContentPC/Shaders/LightMap.fxb	6e4ce4cd2f40987b5e529a2e358f8d56164395dbfe39902cad60637ac8a47d6c	fxc /T fx_2_0 LightMap.fx (the build: build/build.sh --fxc <fxc.exe>, or --shaders <dir>)
+derived	Game/ContentPC/Shaders/LightSource.fxb	991b13145966bd571f97c6e5ce5736d8be2e9ec9ce3f822889b256fc2c029fd1	fxc /T fx_2_0 LightSource.fx (the build: build/build.sh --fxc <fxc.exe>, or --shaders <dir>)
+derived	Game/ContentPC/Shaders/NoTexture.fxb	bc21c1733b56cef1a530cae5a95d2dee579c849e8b95adb17d3dad7b5c2e6870	fxc /T fx_2_0 NoTexture.fx (the build: build/build.sh --fxc <fxc.exe>, or --shaders <dir>)
+derived	Game/ContentPC/Shaders/Paint.fxb	09d8a146c45a99eefca8d94d79532d8185bd0177a9c4f2b86c18f137acd312e7	fxc /T fx_2_0 Paint.fx (the build: build/build.sh --fxc <fxc.exe>, or --shaders <dir>)
+derived	Game/ContentPC/Shaders/Paint_SpriteBatch.fxb	3ba1a46a941aa41dc9aff22bc518acee35f6bfbebe530ae4c07dbfa383c3f503	fxc /T fx_2_0 Paint_SpriteBatch.fx (the build: build/build.sh --fxc <fxc.exe>, or --shaders <dir>)
+derived	Game/ContentPC/Shaders/Shell.fxb	cfa3b3c8a69186fc090b4bab92432a41026d2274c6a813eefa8defaa6cba555a	fxc /T fx_2_0 Shell.fx (the build: build/build.sh --fxc <fxc.exe>, or --shaders <dir>)
+derived	Game/ContentPC/Shaders/Text_NoOutline.fxb	5a30374ff71b15d19ee1e401e6227b628ee0cd084871cf4ed9e5883227e6675d	fxc /T fx_2_0 Text_NoOutline.fx (the build: build/build.sh --fxc <fxc.exe>, or --shaders <dir>)
+derived	Game/ContentPC/Shaders/Text_ThickOutline.fxb	e9666928c7a750e9cb7ad497e6560062c7812e971a59efaefe5bd1e44e1cfc03	fxc /T fx_2_0 Text_ThickOutline.fx (the build: build/build.sh --fxc <fxc.exe>, or --shaders <dir>)
+derived	Game/ContentPC/Shaders/Text_ThinOutline.fxb	2ce1f2f4347690199312f7b0c54d1468dc4cdaa09401a14c5bac7692f9615654	fxc /T fx_2_0 Text_ThinOutline.fx (the build: build/build.sh --fxc <fxc.exe>, or --shaders <dir>)
+derived	Game/ContentPC/Shaders/Window.fxb	dbc076075c075c798a83928b2486e33fbec0b5ab46c01d03c2b94143c1f85ee0	fxc /T fx_2_0 Window.fx (the build: build/build.sh --fxc <fxc.exe>, or --shaders <dir>)
+patch	Game/Engine/CollisionDetection/Circle.cs	diffs/Game-Engine-CollisionDetection-Circle.cs.patch
+patch	Game/Engine/GameTools/Resources.cs	diffs/Game-Engine-GameTools-Resources.cs.patch
+patch	Game/Engine/GameTools/Tools.cs	diffs/Game-Engine-GameTools-Tools.cs.patch
+patch	Game/Engine/Graphics/QuadDrawer.cs	diffs/Game-Engine-Graphics-QuadDrawer.cs.patch
+patch	Game/Engine/ParticleEffects/ParticleEmitter.cs	diffs/Game-Engine-ParticleEffects-ParticleEmitter.cs.patch
+patch	Game/Engine/Song/EzSong.cs	diffs/Game-Engine-Song-EzSong.cs.patch
+patch	Game/Engine/Song/EzSongWad.cs	diffs/Game-Engine-Song-EzSongWad.cs.patch
+patch	Game/Engine/Sound/EzSound.cs	diffs/Game-Engine-Sound-EzSound.cs.patch
+patch	Game/Engine/Sound/EzSoundWad.cs	diffs/Game-Engine-Sound-EzSoundWad.cs.patch
+patch	Game/Engine/Text/EzText.cs	diffs/Game-Engine-Text-EzText.cs.patch
+patch	Game/Engine/Video.cs	diffs/Game-Engine-Video.cs.patch
+file	Game/Game.Browser.csproj	100644
+patch	Game/Games/GameType.cs	diffs/Game-Games-GameType.cs.patch
+patch	Game/Games/MetaGames/Challenges/_Regular.cs	diffs/Game-Games-MetaGames-Challenges-_Regular.cs.patch
+patch	Game/Games/NormalGame.cs	diffs/Game-Games-NormalGame.cs.patch
+patch	Game/Level/Level.cs	diffs/Game-Level-Level.cs.patch
+patch	Game/Level/Make/ComputerRecording.cs	diffs/Game-Level-Make-ComputerRecording.cs.patch
+patch	Game/Level/Make/MakeLevel.cs	diffs/Game-Level-Make-MakeLevel.cs.patch
+patch	Game/Level/Make/Parameters/StyleData/StyleData.cs	diffs/Game-Level-Make-Parameters-StyleData-StyleData.cs.patch
+file	Game/MainClass/BrowserMainLoop.cs	100644
+file	Game/MainClass/BrowserPlayState.cs	100644
+patch	Game/MainClass/CloudberryKingdom.cs	diffs/Game-MainClass-CloudberryKingdom.cs.patch
+patch	Game/MainClass/DebugHelper_MakeTestLevel.cs	diffs/Game-MainClass-DebugHelper_MakeTestLevel.cs.patch
+file	Game/MainClass/EmbedMode.cs	100644
+file	Game/MainClass/EmbedTest.cs	100644
+file	Game/MainClass/GeneratorApi.cs	100644
+file	Game/MainClass/GeneratorReplay.cs	100644
+file	Game/MainClass/GeneratorReroll.cs	100644
+file	Game/MainClass/GeneratorSettings.cs	100644
+patch	Game/MainClass/InitialLoading.cs	diffs/Game-MainClass-InitialLoading.cs.patch
+file	Game/MainClass/LadderCrosser.cs	100644
+patch	Game/MainClass/MainClass.cs	diffs/Game-MainClass-MainClass.cs.patch
+file	Game/MainClass/PlatformSuppression.cs	100644
+patch	Game/MainClass/XnaGameClass.cs	diffs/Game-MainClass-XnaGameClass.cs.patch
+patch	Game/Menus/TitleScreen/Sub Menus/SoundMenu.cs	diffs/Game-Menus-TitleScreen-Sub Menus-SoundMenu.cs.patch
+patch	Game/Objects/BaseClasses/ObjectBase.cs	diffs/Game-Objects-BaseClasses-ObjectBase.cs.patch
+patch	Game/Objects/Blocks/Block.cs	diffs/Game-Objects-Blocks-Block.cs.patch
+patch	Game/Objects/Bob/Bob.cs	diffs/Game-Objects-Bob-Bob.cs.patch
+patch	Game/Objects/Door/Door.cs	diffs/Game-Objects-Door-Door.cs.patch
+patch	Game/Objects/Grab/Coin.cs	diffs/Game-Objects-Grab-Coin.cs.patch
+patch	Game/Objects/Obstacles/BlockEmitter.cs	diffs/Game-Objects-Obstacles-BlockEmitter.cs.patch
+patch	Game/Player/HeroPhysics/Base.cs	diffs/Game-Player-HeroPhysics-Base.cs.patch
+patch	Game/Player/HeroPhysics/Normal.cs	diffs/Game-Player-HeroPhysics-Normal.cs.patch
+file	build/build.sh	100755
+file	build/ci/workload-rollback.json	100644
+file	build/native/__Native.c	100644
+file	build/serve.sh	100755
+file	build/tools/generate.cjs	100644
+file	build/tools/native-dev.sh	100755
+file	build/web/check-look.js	100644
+file	build/web/embed.js	100644
+file	build/web/exit-menu.js	100644
+file	build/web/host-sim.html	100644
+file	build/web/index.html	100644
+file	build/web/main.js	100644
+file	build/web/touch.js	100644
+submodule	external/FNA	https://github.com/FNA-XNA/FNA.git	4ab7c474465e34cb4c9d68528b3936d5d9f510bc

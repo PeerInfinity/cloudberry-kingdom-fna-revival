@@ -1,0 +1,59 @@
+diff --git a/Game/Level/Make/MakeLevel.cs b/Game/Level/Make/MakeLevel.cs
+index 58fa8e5c16a345843ed37dd17e33e06c73f5cba6..352acfb98f7ef08912789d5c355f77c4f48dc01c 100644
+--- a/Game/Level/Make/MakeLevel.cs
++++ b/Game/Level/Make/MakeLevel.cs
+@@ -14,6 +14,14 @@ namespace CloudberryKingdom
+     {
+         public static bool NoDoublePaths = true;
+ 
++        /// <summary>
++        /// Generator API (ck-level/2 "rerolls"): per level piece (by MyPieceIndex), the reroll attempt; attempt a &gt; 0
++        /// re-seeds the level's Rand before that piece is made (GeneratorApi.RerollSeed). Null = the game as it always was.
++        /// </summary>
++        public int[] PieceRerolls;
++        /// <summary>The seed MakeLevel started from (the base of every reroll seed).</summary>
++        public int MakeBaseSeed;
++
+         public Level MakeLevel(GameData game)
+         {
+             return MakeLevel(true, game);
+@@ -21,6 +29,7 @@ namespace CloudberryKingdom
+         public Level MakeLevel(bool MakeBackground, GameData game)
+         {
+             this.Seed = this.Seed;
++            MakeBaseSeed = this.Seed;
+             int TestNumber;
+ 
+             game.EndMusicOnFinish = !NoMusicStart;
+@@ -47,11 +56,13 @@ namespace CloudberryKingdom
+             float Height = 0;
+ 
+             Level level = null;
++            int TagEpoch = PlatformSuppression.NewTagEpoch();
+             foreach (PieceSeedData Piece in PieceSeeds)
+             {
+                 if (Piece.Ladder != Level.LadderType.None)
+                 {
+                     NewLevel.MakeLadder(Piece);
++                    PlatformSuppression.TagNewObjects(NewLevel, TagEpoch, PieceSeeds.IndexOf(Piece), Piece);
+ 
+                     if (PieceSeeds.IndexOf(Piece) == 0)
+                         cam.BLCamBound = cam.Data.Position;
+@@ -77,6 +88,9 @@ namespace CloudberryKingdom
+                     Piece.Paths = 2;
+                 }
+ 
++                if (PieceRerolls != null && Piece.MyPieceIndex >= 0 && Piece.MyPieceIndex < PieceRerolls.Length && PieceRerolls[Piece.MyPieceIndex] > 0)
++                    Rnd = new CoreEngine.Random.Rand(GeneratorApi.RerollSeed(MakeBaseSeed, Piece.MyPieceIndex, PieceRerolls[Piece.MyPieceIndex]));
++
+                 TestNumber = Rnd.RndInt(0, 1000);
+                 Tools.Write("Test 1 ---> {0}", TestNumber);
+                 
+@@ -194,6 +208,7 @@ namespace CloudberryKingdom
+ 
+                 // Absorb the new level
+                 NewLevel.AbsorbLevel(level);
++                PlatformSuppression.TagNewObjects(NewLevel, TagEpoch, PieceSeeds.IndexOf(Piece), Piece);
+ 
+                 // Absorb the new level's time type
+                 if (level.TimeType != Level.TimeTypes.Regular)

@@ -1,0 +1,104 @@
+diff --git a/Game/MainClass/CloudberryKingdom.cs b/Game/MainClass/CloudberryKingdom.cs
+index f0dc70c4e6f50a551e50b68523546813db68fad2..6752a5a4d617c683412775a2a4a181084fc418b7 100644
+--- a/Game/MainClass/CloudberryKingdom.cs
++++ b/Game/MainClass/CloudberryKingdom.cs
+@@ -28,7 +28,7 @@ namespace CloudberryKingdom
+         // Set this to true if you have all the resources for the full CK release.
+         // Set this to false otherwise.
+         // The game will crash if you attempt to load resources but do not have them.
+-        public const bool LoadResources = true;
++        public const bool LoadResources = false;
+ 
+         // Steam Integration
+         // Set this to true to turn on Steam Integrtaion code
+@@ -53,7 +53,13 @@ namespace CloudberryKingdom
+ 
+         public const string VersionString = "2.0.0000";
+         public const bool CodersEdition = true;
++#if HANDHELD
++        // Handhelds default to the lighter "Anders" scenery (all tilesets -> 3 simple
++        // Anders environments). This is the big perf win on the R36S (full speed).
++        public static bool AndersSwitch = true;
++#else
+         public static bool AndersSwitch = false;
++#endif
+         public static bool BungeeSwitch = true;
+         public const bool AllowReturnToAttractScreen = false;
+ 
+@@ -216,6 +222,9 @@ namespace CloudberryKingdom
+ 
+         public static bool ForFrapsRecording = false;
+ 
++        // Orphaned build flag from the original XNA project ("Digital Day" event build). Normal builds: false.
++        public const bool DigitalDayBuild = false;
++
+ #if DEBUG
+         public static bool AlwaysGiveTutorials = true;
+         public static bool Unlock_Customization = true;
+@@ -560,11 +569,18 @@ namespace CloudberryKingdom
+                 rez.Height = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height;
+             }
+ 
+-#if DEBUG || INCLUDE_EDITOR
++#if DEBUG || INCLUDE_EDITOR || BROWSER
++            // BROWSER: the page scales a fixed 16:9 canvas; the display mode is the device's screen (a phone in
++            // portrait reports 412x915), which would squash the picture.
+             rez.Mode = WindowMode.Windowed;
+             rez.Width = 1280;
+             rez.Height = 720;
+ #endif
++#if BROWSER
++            // The page's Resolution setting: a smaller drawing buffer (still 16:9) is less for a phone's GPU to fill.
++            rez.Width = BrowserMainLoop.BackbufferWidth;
++            rez.Height = rez.Width * 9 / 16;
++#endif
+ 
+             Resolution = new ResolutionGroup();
+             Resolution.Backbuffer = new IntVector2(rez.Width, rez.Height);
+@@ -1026,6 +1042,9 @@ namespace CloudberryKingdom
+             ButtonCheck.UpdateControllerAndKeyboard_EndOfStep(Resolution);
+ 
+             // Update the fireball textures.
++#if BROWSER
++            if (BrowserMainLoop.FireTextures)
++#endif
+             Fireball.TexturePhsx();
+         }
+         
+@@ -1373,11 +1392,14 @@ namespace CloudberryKingdom
+                 }
+             }
+ 
++#if !BROWSER
++            // BROWSER: the page paces the frames (BrowserMainLoop.Frame); a Sleep here would block the only thread.
+             if (DelayAmount > 1 * DelayIncr)
+             {
+                 Thread.Sleep((int)(1000 * DelayAmount));
+                 //return;
+             }
++#endif
+ 
+             // Stop now if the initial preload (and logosalad) hasn't started yet.
+             if (!PreloadDone) { SetupToRender(); return; }
+@@ -1547,6 +1569,11 @@ namespace CloudberryKingdom
+             else if (Tools.PhsxSpeed == 1) Reps = 1;
+             else if (Tools.PhsxSpeed == 2) Reps = 2;
+             else if (Tools.PhsxSpeed == 3) Reps = 4;
++#if BROWSER
++            // The page runs physics at 60 steps a second whatever the display's frame rate: it skips draws on a 120 Hz
++            // screen and asks for several steps per draw when the device draws fewer than 60 frames.
++            Reps *= BrowserMainLoop.StepsPerDraw;
++#endif
+ 
+             // Do the phsx
+             for (int i = 0; i < Reps; i++)
+@@ -1622,6 +1649,9 @@ namespace CloudberryKingdom
+             Tools.Render.SetStandardRenderStates();
+ 
+             Tools.QDrawer.SetInitialState();
++#if BROWSER
++            if (BrowserMainLoop.FireTextures)
++#endif
+             ComputeFire();
+ 
+             Tools.EffectWad.SetCameraPosition(cameraPos);

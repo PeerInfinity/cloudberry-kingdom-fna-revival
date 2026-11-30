@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cloudberry Kingdom engine-only (browser)</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #111; color: #ccc; font: 12px/1.5 monospace; }
+    body { display: flex; flex-direction: column; height: 100dvh; }
+    /* The stage takes whatever height the panel leaves; the canvas is the largest 16:9 box that fits in it.
+       The drawing buffer stays 1280x720 and CSS scales it, so the arrow keys and Space never scroll the page. */
+    #stage { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; container-type: size; }
+    /* With on-screen controls a tall screen puts the game at the top, so the buttons sit in the space below it. */
+    #stage.with-touch { align-items: flex-start; }
+    canvas { display: block; width: min(100cqw, 100cqh * 16 / 9); height: auto; aspect-ratio: 16 / 9; outline: none; }
+    #panel { flex: 0 0 auto; max-height: 45dvh; overflow-y: auto; border-top: 1px solid #333; background: #181818; }
+    #panel > summary { cursor: pointer; padding: 2px 12px; user-select: none; color: #999; }
+    #panel > summary:hover { color: #ddd; }
+    .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(17em, 1fr)); gap: 0 2em; padding: 0 12px 6px; }
+    .keys h2 { font-size: inherit; font-weight: bold; color: #ddd; margin: 4px 0 0; }
+    .keys dl { display: grid; grid-template-columns: max-content 1fr; gap: 0 1em; margin: 0; }
+    .keys dt { color: #fff; }
+    .keys dd { margin: 0; }
+    .keys label { margin-right: 1em; cursor: pointer; }
+    body { touch-action: manipulation; }
+    #loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; pointer-events: none; font-size: 14px; color: #ddd; }
+    #loading[hidden] { display: none; }
+    #loading .bar { width: min(320px, 70%); height: 8px; border: 1px solid #555; border-radius: 4px; overflow: hidden; }
+    #loading .bar > div { width: 0; height: 100%; background: #8ac; transition: width .2s; }
+    #fps { position: absolute; top: 4px; left: 4px; margin: 0; padding: 2px 6px; background: rgba(0, 0, 0, .6); color: #8f8; font: 11px/1.4 monospace; white-space: pre; pointer-events: none; }
+    #fps[hidden] { display: none; }
+    /* On-screen controls: a layer over the stage; only the buttons take touches, the rest reaches the canvas. */
+    #touch { position: absolute; inset: 0; pointer-events: none; --btn: clamp(48px, 13vmin, 80px); --gap: clamp(6px, 2vmin, 14px); }
+    #touch[hidden] { display: none; }
+    #touch .cluster { position: absolute; bottom: calc(var(--gap) + env(safe-area-inset-bottom, 0px)); display: flex; gap: var(--gap); align-items: flex-end; }
+    #touch .move { left: calc(var(--gap) + env(safe-area-inset-left, 0px)); }
+    #touch .act { right: calc(var(--gap) + env(safe-area-inset-right, 0px)); flex-direction: column; align-items: flex-end; }
+    #touch .row { display: flex; gap: var(--gap); }
+    #touch [data-key] { pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+      width: calc(var(--btn) * 1.35); height: calc(var(--btn) * 1.35); border-radius: 50%; border: 2px solid rgba(255, 255, 255, .45); background: rgba(40, 40, 40, .55);
+      color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font: bold calc(var(--btn) * .4) sans-serif; }
+    #touch [data-key].small { width: calc(var(--btn) * .8); height: calc(var(--btn) * .62); border-radius: 12px; font-size: calc(var(--btn) * .19); }
+    #touch [data-key].small small { font-weight: normal; font-size: .85em; opacity: .8; }
+    #touch [data-key].down { background: rgba(255, 255, 255, .45); color: #000; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="canvas" width="1280" height="720" tabindex="-1"></canvas>
+    <div id="loading"><div class="text">Loading…</div><div class="bar"><div></div></div></div>
+    <pre id="fps" hidden></pre>
+    <div id="touch" hidden>
+      <div class="cluster move">
+        <div data-key="left" aria-label="Left">&larr;</div>
+        <div data-key="right" aria-label="Right">&rarr;</div>
+      </div>
+      <div class="cluster act">
+        <div class="row">
+          <div data-key="escape" class="small">Esc<small>pause</small></div>
+          <div data-key="space" class="small">Space<small>respawn</small></div>
+          <div data-key="enter" class="small">Enter<small>OK</small></div>
+        </div>
+        <div class="row">
+          <div data-key="down" aria-label="Down">&darr;</div>
+          <div data-key="up" aria-label="Up (jump)">&uarr;</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <details id="panel" open>
+    <summary>Controls</summary>
+    <div class="keys">
+      <section>
+        <h2>In a level</h2>
+        <dl>
+          <dt>&larr; &rarr; / A D</dt><dd>run</dd>
+          <dt>&uarr; / W</dt><dd>jump</dd>
+          <dt>&darr; / S</dt><dd>duck</dd>
+          <dt>&uarr; / W at the door</dt><dd>finish the level</dd>
+          <dt>Space</dt><dd>quick respawn</dd>
+          <dt>Enter</dt><dd>power-up menu</dd>
+          <dt>Esc / Backspace</dt><dd>pause</dd>
+        </dl>
+      </section>
+      <section>
+        <h2>Menus</h2>
+        <dl>
+          <dt>&uarr; &darr; / W S</dt><dd>choose (or point with the mouse)</dd>
+          <dt>Enter / Space</dt><dd>confirm</dd>
+          <dt>Esc / Backspace</dt><dd>back</dd>
+        </dl>
+        <h2>On-screen controls</h2>
+        <div>
+          <label><input type="radio" name="touch-mode" value="auto" checked> Auto (touch screens)</label>
+          <label><input type="radio" name="touch-mode" value="on"> On</label>
+          <label><input type="radio" name="touch-mode" value="off"> Off</label>
+        </div>
+        <h2>Display</h2>
+        <div><label><input type="checkbox" id="show-fps"> Show FPS (frame rate and game speed)</label></div>
+        <div><label>Resolution <select id="resolution">
+          <option value="1280">1280 &times; 720</option>
+          <option value="960">960 &times; 540</option>
+          <option value="640">640 &times; 360</option>
+        </select></label> (lower is lighter for a phone; reloads the page)</div>
+        <h2>Where to play</h2>
+        <dl>
+          <dt>Free Play</dt><dd>The Arcade &rarr; Free Play</dd>
+        </dl>
+      </section>
+    </div>
+  </details>
+  <script type="module" src="./main.js"></script>
+  <script type="module" src="./touch.js"></script>
+</body>
+</html>

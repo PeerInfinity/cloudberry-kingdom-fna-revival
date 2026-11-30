@@ -1,0 +1,15 @@
+diff --git a/Game/Engine/CollisionDetection/Circle.cs b/Game/Engine/CollisionDetection/Circle.cs
+index d9bc5d36efe5b900db4cd2c62c52ef432f8ee047..fc06bef368f8d970289327940722285ba284c32c 100644
+--- a/Game/Engine/CollisionDetection/Circle.cs
++++ b/Game/Engine/CollisionDetection/Circle.cs
+@@ -71,6 +71,10 @@ namespace CloudberryKingdom
+         public void Draw(Color color)
+         {
+             Tools.QDrawer.DrawCircle(Center, Radius, color);
++#if BROWSER
++            // Engine-only: no flush per circle, so a level's circles (and plain lines: QuadDrawer.DrawLine) share draw calls.
++            if (CloudberryKingdomGame.LoadResources)
++#endif
+             Tools.QDrawer.Flush();
+         }
+ 

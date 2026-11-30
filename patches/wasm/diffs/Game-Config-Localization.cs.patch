@@ -1,0 +1,16 @@
+diff --git a/Game/Config/Localization.cs b/Game/Config/Localization.cs
+index 5705c863dd550713f392973abe22de342979cc7c..9851880387e716f437bed9c93f41007607ef05f1 100644
+--- a/Game/Config/Localization.cs
++++ b/Game/Config/Localization.cs
+@@ -112,6 +112,11 @@ namespace CloudberryKingdom
+             {
+                 FontTexture = Content.LoadTillSuccess<Texture2D>(Path.Combine("Fonts", name));
+             }
++            else if (File.Exists(Path.Combine(Content.RootDirectory, "Fonts", name + ".png")))
++            {
++                // A placeholder glyph atlas laid out on this font's .fnt rectangles (the browser page draws one).
++                FontTexture = Content.LoadTillSuccess<Texture2D>(Path.Combine("Fonts", name));
++            }
+             else
+             {
+                 FontTexture = Content.LoadTillSuccess<Texture2D>("White");

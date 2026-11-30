@@ -1,0 +1,22 @@
+diff --git a/Game/Player/HeroPhysics/Normal.cs b/Game/Player/HeroPhysics/Normal.cs
+index b5cddc95509a7b7daf89a9aa90247d9f3b1d2c8d..5cdfedf9e1e6973f4a29240995ba8ba11bcc1489 100644
+--- a/Game/Player/HeroPhysics/Normal.cs
++++ b/Game/Player/HeroPhysics/Normal.cs
+@@ -330,6 +330,17 @@ namespace CloudberryKingdom
+ 
+ 
+         protected bool AutoAllowComputerToJumpOnLand = true;
++
++        /// <summary>
++        /// The generator's AutoAllowComputerToJumpOnLand, inverted: recorded per step with the computer's input and
++        /// restored on replay (ComputerRecording.JumpOnLandBlocked), so a replayed computer readies its jumps as the
++        /// generating one did. Without it a 2-jump hero's replay double-jumps on a held A where generation did not. P5a.
++        /// </summary>
++        public bool JumpOnLandBlocked
++        {
++            get { return !AutoAllowComputerToJumpOnLand; }
++            set { AutoAllowComputerToJumpOnLand = !value; }
++        }
+         public virtual void UpdateReadyToJump()
+         {
+             if (AutoAllowComputerToJumpOnLand)

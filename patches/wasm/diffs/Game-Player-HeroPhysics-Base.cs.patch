@@ -1,0 +1,12 @@
+diff --git a/Game/Player/HeroPhysics/Base.cs b/Game/Player/HeroPhysics/Base.cs
+index 4e4665162f2a162a6bc018b2a05699dab455acfa..4b4a9672b17f61cf063ed87e7bdf1513e3e0e607 100644
+--- a/Game/Player/HeroPhysics/Base.cs
++++ b/Game/Player/HeroPhysics/Base.cs
+@@ -842,6 +842,7 @@ namespace CloudberryKingdom
+         public virtual void LandOnSomething(bool MakeReadyToJump, ObjectBase ThingLandedOn)
+         {
+             ObjectLandedOn = ThingLandedOn;
++            if (Level.ReplayProbe && ThingLandedOn != null && !(ThingLandedOn is BlockBase)) GeneratorApi.OnStood(MyBob, ThingLandedOn);
+         }
+         public virtual void HitHeadOnSomething(ObjectBase ThingHit) { }
+ 

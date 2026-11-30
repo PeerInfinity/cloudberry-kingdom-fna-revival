@@ -31,4 +31,3 @@ bin-*/
 obj-*/
 *.a
 *.wasm
-build/browser/natives/

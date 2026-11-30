@@ -1,0 +1,16 @@
+diff --git a/Game/MainClass/InitialLoading.cs b/Game/MainClass/InitialLoading.cs
+index 10db72cc94d94e0976f11b1d42f2d2ab82144dd5..42b944e0da104ee51f72c376ae3d85ec172cb45c 100644
+--- a/Game/MainClass/InitialLoading.cs
++++ b/Game/MainClass/InitialLoading.cs
+@@ -48,6 +48,11 @@
+ #endif
+                         return;
+                     }
++                    else if (GeneratorApi.ApiMode)
++                    {
++                        GeneratorApi.OnLoaded();
++                        return;
++                    }
+                     else if (StartAsFreeplay)
+                     {
+                         Tools.CurGameData = CloudberryKingdomGame.TitleGameFactory();
