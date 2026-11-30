@@ -404,7 +404,7 @@ def apply(pwnee, out, shaders=None, fetch_fna=False, make_git=True, force=False,
         exclude = [p for p in (e[1] for e in entries if e[0] == "submodule")]
         with open(os.path.join(out, ".git", "info", "exclude"), "a", encoding="utf-8") as f:
             f.write("".join(f"/{p}/\n" for p in exclude))
-        subprocess.run(["git", "-C", out, "add", "-A", "--", ".", *[f":!{p}" for p in exclude]], check=True)
+        subprocess.run(["git", "-C", out, "add", "-A"], check=True)   # the submodule paths: info/exclude
         subprocess.run(["git", "-C", out, "commit", "-q", "-m",
                         f"cloudberry-kingdom-wasm {prov['source'][1][:10]}, rebuilt from Pwnee {pwnee_commit[:10]}"],
                        check=True, env=env)
