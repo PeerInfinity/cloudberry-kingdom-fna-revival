@@ -2,14 +2,17 @@
 # build_wasm_zip.sh — Builds the engine-only browser game from your copy of Pwnee's source into ONE zip,
 # for the loader page (loader/): drop the zip there and play. The zip is the game's compiled code: keep it to yourself.
 #
-# Usage:  scripts/build_wasm_zip.sh <pwnee> <out.zip> [--shaders <dir> | --fxc <fxc.exe>] [--work <dir>] [--debug-log]
+# Usage:  scripts/build_wasm_zip.sh <pwnee> <out.zip> [--original-shaders [--shaders <dir> | --fxc <fxc.exe>]]
+#                                                      [--work <dir>] [--debug-log]
 #
 #   <pwnee>      a clone of PwneeStudios/Cloudberry-Kingdom, its GitHub "Download ZIP", or an extracted copy
-#   <out.zip>    the build to drop on the loader page (about 9 MB)
-#   --shaders    a directory of the 17 compiled .fxb shaders
-#   --fxc        compile them with this fxc.exe (Windows SDK)
-#                Neither given: under WSL, Windows' own d3dcompiler_47.dll compiles them through a Windows Python
-#                (py.exe) and scripts/fxc_lite.py, byte-identical to fxc.exe. Elsewhere one of the two is needed.
+#   <out.zip>    the build to drop on the loader page (about 7.5 MB)
+#   Shaders: by default this repository's own engine-only set (engine-only-shaders/fxb, committed compiled), so no
+#   shader compiler is needed. --original-shaders uses the game's own 17 .fx instead, compiled by:
+#     --shaders  a directory of the 17 compiled .fxb files, or
+#     --fxc      this fxc.exe (Windows SDK), or
+#     (neither)  under WSL, Windows' own d3dcompiler_47.dll through a Windows Python (py.exe + scripts/fxc_lite.py),
+#                byte-identical to fxc.exe.
 #   --work       where to put the patched tree and the site (default: a temporary directory, removed afterwards)
 #   --debug-log  keep the game's own log lines (build.sh --debug-log)
 #
@@ -18,16 +21,17 @@
 # Takes about 5-7 minutes (the AOT compile).
 set -euo pipefail
 export LC_ALL=C
-usage() { sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
+usage() { sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2; }
 [ $# -ge 2 ] || usage
 PWNEE="$1" OUT="$2"; shift 2
-SHADERS="" FXC="" WORK="" DEBUG_LOG=()
+SHADERS="" FXC="" WORK="" DEBUG_LOG=() ORIGINAL=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --shaders) SHADERS="$(cd "$2" && pwd)"; shift 2 ;;
     --fxc) FXC="$2"; shift 2 ;;
     --work) WORK="$2"; shift 2 ;;
     --debug-log) DEBUG_LOG=(--debug-log); shift ;;
+    --original-shaders) ORIGINAL=1; shift ;;
     *) usage ;;
   esac
 done
@@ -39,11 +43,16 @@ step() { echo "== $* ($(date +%H:%M:%S))"; }
 
 step "patch: $PWNEE -> $TREE"
 apply_args=("$PWNEE" "$TREE" --fetch-fna --force)
-[ -n "$SHADERS" ] && apply_args+=(--shaders "$SHADERS")
+[ $ORIGINAL -eq 1 ] && [ -n "$SHADERS" ] && apply_args+=(--shaders "$SHADERS")
 python3 "$HERE/wasm_patches.py" apply "${apply_args[@]}"
 
 build_args=(--out "$SITE" "${DEBUG_LOG[@]}")
-if [ -n "$SHADERS" ]; then
+if [ $ORIGINAL -eq 0 ]; then
+  [ -z "$SHADERS$FXC" ] || { echo "--shaders and --fxc go with --original-shaders" >&2; exit 2; }
+  own="$(cd "$HERE/../engine-only-shaders/fxb" && pwd)"
+  echo "== shaders: this repository's engine-only set ($own, $(ls "$own"/*.fxb | wc -l) files)"
+  build_args+=(--shaders "$own")
+elif [ -n "$SHADERS" ]; then
   build_args+=(--shaders "$TREE/Game/ContentPC/Shaders")
 elif [ -n "$FXC" ]; then
   build_args+=(--fxc "$FXC")
@@ -73,7 +82,8 @@ else
 fi
 
 wasm=$(sed -n 's/^# source\t[^\t]*\t\([0-9a-f]\{7\}\).*/\1/p' "$HERE/../patches/wasm/series")
-build_args+=(--build-id "${wasm}-local")
+suffix=-local; if [ $ORIGINAL -eq 1 ]; then suffix=-local-origshaders; fi
+build_args+=(--build-id "$wasm$suffix")
 step "build (AOT): $TREE/build/build.sh ${build_args[*]}"
 "$TREE/build/build.sh" "${build_args[@]}"
 

@@ -24,7 +24,7 @@ kept as patches: that repository starts with an unmodified import of Pwnee's fil
 | `subset.txt` | the Pwnee paths the wasm repository imports, each with its git blob hash, so a different Pwnee revision is refused |
 
 The compiled shaders (`.fxb`) are built from Pwnee's `.fx` sources, so they are listed with their sha256 but never stored:
-the build compiles them with `fxc.exe` (`--fxc`), or takes a directory of them (`--shaders`). This set includes
+the browser build uses this fork's own engine-only shaders instead (see below), or compiles the game's with `fxc.exe` (`--fxc`). This set includes
 upstream's source changes (it is the whole difference from Pwnee's files), so it applies to a **pristine** clone and does
 not use `scripts/apply_patches.sh`; that script, and the upstream README below, are the full-content PC and R36S builds.
 
@@ -40,23 +40,32 @@ new path outside `Game/` and `build/`. Its output depends only on the wasm commi
 
 ### Quick start (browser)
 
-Linux or WSL, with the .NET 9 SDK + `dotnet workload install wasm-tools`, and `fxc.exe` from a Windows SDK (WSL) or prebuilt `.fxb` shaders:
+Linux, macOS or WSL, with the .NET 9 SDK + `dotnet workload install wasm-tools` (no shader compiler: the engine-only shaders below are committed compiled):
 
 ```bash
 git clone https://github.com/PwneeStudios/Cloudberry-Kingdom.git          # or "Download ZIP" on that page
 git clone https://github.com/PeerInfinity/cloudberry-kingdom-fna-revival.git
 cloudberry-kingdom-fna-revival/scripts/wasm_patches.py apply Cloudberry-Kingdom ck-wasm --fetch-fna
-ck-wasm/build/build.sh --out site --fxc "/mnt/c/Program Files (x86)/Windows Kits/10/bin/<version>/x64/fxc.exe"   # ~7 min (AOT)
+ck-wasm/build/build.sh --out site --shaders cloudberry-kingdom-fna-revival/engine-only-shaders/fxb   # ~5 min (AOT)
 ck-wasm/build/serve.sh site 8765    # http://127.0.0.1:8765/  (?api=1 for the generator API)
 ```
 
 ### Play from one ZIP: `scripts/build_wasm_zip.sh` + the loader page
 
 `scripts/build_wasm_zip.sh <Pwnee clone or its GitHub ZIP> cloudberry-build.zip` does all of the above in one go (patch,
-fetch FNA, compile the shaders, AOT build, about 5 minutes) and packs the built site into a single ZIP of about 7.5 MB.
-Under WSL it needs no Windows SDK for the shaders: [`scripts/fxc_lite.py`](scripts/fxc_lite.py) calls the
-`d3dcompiler_47.dll` that ships with Windows through a Windows Python (`py.exe`), and its output is byte-identical to
-`fxc.exe`'s for all 17 shaders. Elsewhere pass `--fxc <fxc.exe>` or `--shaders <dir>`.
+fetch FNA, AOT build, about 5 minutes) and packs the built site into a single ZIP of about 7.5 MB. It needs no shader
+compiler: it uses this repository's own engine-only shaders (below). `--original-shaders` builds with the game's own
+17 shaders instead; those need `fxc.exe` (`--fxc`), a directory of compiled ones (`--shaders`), or, under WSL,
+[`scripts/fxc_lite.py`](scripts/fxc_lite.py), which calls the `d3dcompiler_47.dll` that ships with Windows through a
+Windows Python (`py.exe`) and matches `fxc.exe`'s output byte for byte.
+
+**Engine-only shaders.** [`engine-only-shaders/`](engine-only-shaders/) is a minimal effect set written for this fork:
+one header, `CkEngineOnly.fxh` (the parameter names and the `Simplest` technique the game's C# looks up, one vertex
+shader, a pixel shader per drawing mode: textured, alpha-only, disc, shell, light, the three text channels, colour
+matrix, grey, darkness) and 17 three-line effect files that pick a mode. The compiled `.fxb` files are committed, so
+building needs no compiler; `scripts/build_engine_only_shaders.sh` recompiles them after an edit (`--check` compares).
+Measured against the game's own shaders: 18 frames of the attract-mode demo levels and two embedded levels played by
+keyboard (16 frames) draw every gameplay object the same; the hero's dust particles come out slightly brighter.
 
 [`loader/`](loader/) (live: <https://peerinfinity.github.io/cloudberry-kingdom-fna-revival/>, published by
 `.github/workflows/loader-pages.yml`, which deploys that directory and nothing else) is a static page with no game code in it: drop that ZIP on it and it stores the files in the
