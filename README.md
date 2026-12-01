@@ -50,6 +50,25 @@ ck-wasm/build/build.sh --out site --fxc "/mnt/c/Program Files (x86)/Windows Kits
 ck-wasm/build/serve.sh site 8765    # http://127.0.0.1:8765/  (?api=1 for the generator API)
 ```
 
+### Play from one ZIP: `scripts/build_wasm_zip.sh` + the loader page
+
+`scripts/build_wasm_zip.sh <Pwnee clone or its GitHub ZIP> cloudberry-build.zip` does all of the above in one go (patch,
+fetch FNA, compile the shaders, AOT build, about 5 minutes) and packs the built site into a single ZIP of about 7.5 MB.
+Under WSL it needs no Windows SDK for the shaders: [`scripts/fxc_lite.py`](scripts/fxc_lite.py) calls the
+`d3dcompiler_47.dll` that ships with Windows through a Windows Python (`py.exe`), and its output is byte-identical to
+`fxc.exe`'s for all 17 shaders. Elsewhere pass `--fxc <fxc.exe>` or `--shaders <dir>`.
+
+[`loader/`](loader/) is a static page with no game code in it: drop that ZIP on it and it stores the files in the
+browser's Cache Storage, where its service worker (`loader/sw.js`) serves them under `loader/play/`. The built page then
+runs exactly as built, it starts as fast as the site served directly, and later visits find the build already stored.
+Nothing is uploaded. Serve the loader from `localhost` or over https (service workers need a secure context):
+
+```bash
+python3 -m http.server 8000 --bind 127.0.0.1 --directory cloudberry-kingdom-fna-revival/loader   # http://127.0.0.1:8000/
+```
+
+The ZIP is the game's compiled code (see below): keep it to yourself.
+
 ### What is NOT here (browser target)
 
 No built page, ever. The AOT `.wasm` and the assemblies in `_framework/` embed the game's compiled code, so this

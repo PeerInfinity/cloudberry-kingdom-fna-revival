@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloudberry Kingdom loader</title>
+<style>
+  :root { --bg: #f6f5f1; --fg: #1d1d1b; --muted: #6b6a64; --card: #ffffff; --line: #d9d6cc; --accent: #5b3fa8; --bad: #b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #161615; --fg: #ecebe6; --muted: #a09e96; --card: #21211f; --line: #3a3934; --accent: #b49cf0; --bad: #f2867f; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  p { margin: 8px 0; }
+  .muted { color: var(--muted); font-size: 0.9rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 16px 0; }
+  #drop { border: 2px dashed var(--line); border-radius: 10px; padding: 28px 16px; text-align: center; cursor: pointer; }
+  #drop.over { border-color: var(--accent); }
+  button, .play { font: inherit; border-radius: 8px; padding: 8px 16px; border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; text-decoration: none; display: inline-block; }
+  .play { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+  .play[aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
+  progress { width: 100%; height: 8px; }
+  #error { color: var(--bad); white-space: pre-wrap; }
+  code { font-size: 0.9em; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cloudberry Kingdom (engine-only) loader</h1>
+  <p class="muted">This page holds no game code. Drop the ZIP that <code>scripts/build_wasm_zip.sh</code> built from your own copy of
+    Pwnee Studios' source; it is kept in this browser only and is never uploaded.</p>
+
+  <div class="card" id="stored">
+    <div id="status">Checking for a stored build…</div>
+    <div class="row">
+      <a class="play" id="play" href="play/" aria-disabled="true">Play</a>
+      <label class="muted"><input type="checkbox" id="fps"> show FPS</label>
+      <button id="forget" hidden>Forget this build</button>
+    </div>
+  </div>
+
+  <div id="drop" tabindex="0" role="button" aria-label="Choose a build ZIP">
+    <strong>Drop your build ZIP here</strong><br><span class="muted">or click to choose it</span>
+    <input type="file" id="file" accept=".zip,application/zip" hidden>
+  </div>
+  <progress id="progress" value="0" max="1" hidden></progress>
+  <p id="error" role="alert"></p>
+</main>
+<script type="module" src="loader.js"></script>
+</body>
+</html>
