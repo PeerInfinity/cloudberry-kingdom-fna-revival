@@ -1,0 +1,38 @@
+# Publishes loader/ (and nothing else) to GitHub Pages: the page you drop your own build ZIP on.
+# loader/ holds no game code; the game is built by each user from their own copy of Pwnee's source
+# (scripts/build_wasm_zip.sh) and stays in their browser.
+name: Loader page
+
+on:
+  push:
+    branches: [browser]
+    paths: ['loader/**', '.github/workflows/loader-pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.0.2
+      - name: Configure Pages
+        uses: actions/configure-pages@v6.0.0
+      - name: Upload loader/
+        uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: loader
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5.0.0

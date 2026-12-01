@@ -58,7 +58,8 @@ Under WSL it needs no Windows SDK for the shaders: [`scripts/fxc_lite.py`](scrip
 `d3dcompiler_47.dll` that ships with Windows through a Windows Python (`py.exe`), and its output is byte-identical to
 `fxc.exe`'s for all 17 shaders. Elsewhere pass `--fxc <fxc.exe>` or `--shaders <dir>`.
 
-[`loader/`](loader/) is a static page with no game code in it: drop that ZIP on it and it stores the files in the
+[`loader/`](loader/) (live: <https://peerinfinity.github.io/cloudberry-kingdom-fna-revival/>, published by
+`.github/workflows/loader-pages.yml`, which deploys that directory and nothing else) is a static page with no game code in it: drop that ZIP on it and it stores the files in the
 browser's Cache Storage, where its service worker (`loader/sw.js`) serves them under `loader/play/`. The built page then
 runs exactly as built, it starts as fast as the site served directly, and later visits find the build already stored.
 Nothing is uploaded. Serve the loader from `localhost` or over https (service workers need a secure context):
